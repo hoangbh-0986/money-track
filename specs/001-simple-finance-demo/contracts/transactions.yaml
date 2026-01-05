@@ -1,0 +1,303 @@
+openapi: 3.0.3
+info:
+  title: Transactions API
+  description: API endpoints for creating, listing, and filtering financial transactions
+  version: 1.0.0
+
+paths:
+  /api/transactions:
+    post:
+      summary: Create a new transaction
+      description: Creates a new income or expense transaction with category, amount, date, and optional notes
+      operationId: createTransaction
+      tags:
+        - Transactions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+                - amount
+                - transactionDate
+                - categoryId
+              properties:
+                type:
+                  type: string
+                  enum: [income, expense]
+                  description: Transaction type
+                  example: expense
+                amount:
+                  type: string
+                  pattern: '^\d+(\.\d{1,2})?$'
+                  description: Transaction amount as decimal string (positive, up to 2 decimal places)
+                  example: "45.50"
+                transactionDate:
+                  type: string
+                  format: date
+                  description: Date of transaction in YYYY-MM-DD format
+                  example: "2026-01-05"
+                categoryId:
+                  type: integer
+                  minimum: 1
+                  description: ID of the category
+                  example: 5
+                notes:
+                  type: string
+                  maxLength: 2000
+                  nullable: true
+                  description: Optional notes/description
+                  example: "Grocery shopping at local market"
+      responses:
+        '201':
+          description: Transaction created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Transaction'
+                  message:
+                    type: string
+                    example: "Transaction created successfully"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidAmount:
+                  value:
+                    error: "Validation failed"
+                    details:
+                      - field: "amount"
+                        message: "Amount must be a positive decimal with up to 2 decimal places"
+                typeMismatch:
+                  value:
+                    error: "Validation failed"
+                    details:
+                      - field: "categoryId"
+                        message: "Category type 'expense' does not match transaction type 'income'"
+        '404':
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Category not found"
+                details: "Category with ID 999 does not exist"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: List transactions with optional filters
+      description: Retrieves a list of transactions with support for filtering by type, category, date range, and text search
+      operationId: listTransactions
+      tags:
+        - Transactions
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [income, expense]
+          description: Filter by transaction type
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          description: Filter by category ID
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Filter transactions on or after this date (YYYY-MM-DD)
+          example: "2026-01-01"
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Filter transactions on or before this date (YYYY-MM-DD)
+          example: "2026-01-31"
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search for text in transaction notes (case-insensitive)
+          example: "grocery"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Maximum number of transactions to return
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of transactions to skip (for pagination)
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        description: Total number of transactions (without filters)
+                      filtered:
+                        type: integer
+                        description: Number of transactions matching filters
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+              example:
+                data:
+                  - id: 1
+                    type: "income"
+                    amount: "3000.00"
+                    transactionDate: "2026-01-01"
+                    category:
+                      id: 1
+                      name: "Salary"
+                      type: "income"
+                    notes: "Monthly salary"
+                    createdAt: "2026-01-01T10:00:00Z"
+                    updatedAt: "2026-01-01T10:00:00Z"
+                  - id: 2
+                    type: "expense"
+                    amount: "45.50"
+                    transactionDate: "2026-01-02"
+                    category:
+                      id: 5
+                      name: "Food"
+                      type: "expense"
+                    notes: "Grocery shopping"
+                    createdAt: "2026-01-02T14:30:00Z"
+                    updatedAt: "2026-01-02T14:30:00Z"
+                meta:
+                  total: 150
+                  filtered: 2
+                  limit: 100
+                  offset: 0
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique transaction identifier
+          example: 1
+        type:
+          type: string
+          enum: [income, expense]
+          description: Transaction type
+        amount:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: Transaction amount (always 2 decimal places)
+          example: "45.50"
+        transactionDate:
+          type: string
+          format: date
+          description: Date of transaction (YYYY-MM-DD)
+          example: "2026-01-05"
+        category:
+          $ref: '#/components/schemas/CategorySummary'
+        notes:
+          type: string
+          nullable: true
+          description: Optional transaction notes
+          example: "Grocery shopping"
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when transaction was created
+          example: "2026-01-05T14:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Timestamp when transaction was last updated
+          example: "2026-01-05T14:30:00Z"
+
+    CategorySummary:
+      type: object
+      description: Embedded category information in transaction response
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: "Food"
+        type:
+          type: string
+          enum: [income, expense]
+          example: "expense"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Validation failed"
+        details:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+          description: Detailed error information

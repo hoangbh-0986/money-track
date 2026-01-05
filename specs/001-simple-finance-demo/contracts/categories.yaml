@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Categories API
+  description: API endpoints for managing transaction categories
+  version: 1.0.0
+
+paths:
+  /api/categories:
+    get:
+      summary: List all categories
+      description: Retrieves all available categories, optionally filtered by type
+      operationId: listCategories
+      tags:
+        - Categories
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [income, expense]
+          description: Filter categories by type
+          example: "expense"
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+              example:
+                data:
+                  - id: 1
+                    name: "Salary"
+                    type: "income"
+                    isActive: true
+                    createdAt: "2026-01-01T00:00:00Z"
+                    updatedAt: "2026-01-01T00:00:00Z"
+                  - id: 2
+                    name: "Freelance"
+                    type: "income"
+                    isActive: true
+                    createdAt: "2026-01-01T00:00:00Z"
+                    updatedAt: "2026-01-01T00:00:00Z"
+                  - id: 5
+                    name: "Food"
+                    type: "expense"
+                    isActive: true
+                    createdAt: "2026-01-01T00:00:00Z"
+                    updatedAt: "2026-01-01T00:00:00Z"
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique category identifier
+          example: 5
+        name:
+          type: string
+          maxLength: 100
+          description: Category name
+          example: "Food"
+        type:
+          type: string
+          enum: [income, expense]
+          description: Category type determines which transactions can use it
+          example: "expense"
+        isActive:
+          type: boolean
+          description: Whether category is currently active
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when category was created
+          example: "2026-01-01T00:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Timestamp when category was last updated
+          example: "2026-01-01T00:00:00Z"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Validation failed"
+        details:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+          description: Detailed error information

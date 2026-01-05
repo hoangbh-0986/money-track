@@ -1,50 +1,154 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+═══════════════════════════════════════════════════════════════════════════
+SYNC IMPACT REPORT
+═══════════════════════════════════════════════════════════════════════════
+
+VERSION CHANGE: None → 1.0.0 (Initial constitution)
+
+MODIFIED PRINCIPLES:
+  - Created 5 new core principles for money-track application
+
+ADDED SECTIONS:
+  - Core Principles (5 principles)
+  - Data & Security Requirements
+  - Development Workflow & Quality Standards
+  - Governance
+
+REMOVED SECTIONS:
+  - None (initial creation)
+
+TEMPLATES REQUIRING UPDATES:
+  ✅ .specify/templates/plan-template.md — Updated Constitution Check section
+  ✅ .specify/templates/spec-template.md — Added Constitution Implications section  
+  ✅ .specify/templates/tasks-template.md — Added Compliance note
+  ⚠️  .specify/templates/agent-file-template.md — Manual review recommended
+  ✅ .specify/templates/checklist-template.md — Checked for alignment
+
+FOLLOW-UP TODOS:
+  - TODO(RATIFICATION_DATE): Specify project ratification date or use 2026-01-05
+  - All template consistency checks completed
+
+VERSION BUMP RATIONALE:
+  - MAJOR increment from 0 → 1: Initial ratification establishes governance framework
+  - Establishes foundational principles for financial data handling
+  - Sets mandatory testing, security, and workflow standards
+
+═══════════════════════════════════════════════════════════════════════════
+-->
+
+# money-track Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Financial Data Accuracy (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All financial calculations, aggregations, and data transformations MUST be deterministic and mathematically verifiable. Transaction amounts MUST be stored and processed using decimal types (never floating-point). All monetary calculations MUST handle rounding consistently using banker's rounding (round half to even). Date/time operations MUST be timezone-aware and tested across timezone boundaries.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: Financial data must be absolutely accurate. Users depend on correct calculations for personal budgeting decisions. Even minor rounding errors compound over time and erode trust.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Test-First Development for Financial Logic
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+All features that create, modify, calculate, or aggregate financial data MUST have automated tests written and verified to fail BEFORE implementation begins. Tests MUST cover edge cases including: zero amounts, negative amounts (if applicable), maximum values, date boundaries, timezone transitions, and concurrent operations. Integration tests MUST validate end-to-end data flow from input through storage to aggregation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Financial correctness cannot be retrofitted. Test-first methodology ensures requirements are clearly understood and validates behavior before implementation. This prevents costly bugs that affect user finances.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. User Privacy & Data Protection
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+All user financial data MUST be treated as sensitive personal information. Data at rest MUST be encrypted. Data in transit MUST use TLS 1.2 or higher. Exports containing financial data MUST require explicit user confirmation. Logs MUST NOT contain transaction amounts or personal identifiable information. Third-party dependencies MUST be vetted for security vulnerabilities before integration.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Personal finance data is highly sensitive. Privacy breaches damage user trust irreparably and may have legal consequences under data protection regulations.
+
+### IV. Simple, Intuitive User Experience
+
+User interfaces MUST prioritize clarity and efficiency. Common operations (adding transactions, viewing balances) MUST be accessible within 2 clicks/taps. Error messages MUST be actionable and written in plain language. Forms MUST use sensible defaults (today's date, last-used category). Visual distinctions (income vs expense) MUST be clear through color, icons, or typography.
+
+**Rationale**: Personal finance tracking succeeds only if users maintain the habit. Friction in the UX leads to abandonment. Simplicity increases adoption and daily usage.
+
+### V. Data Integrity & Auditability
+
+All state-changing operations MUST be logged with timestamps and operation type. Database constraints MUST enforce referential integrity. Soft deletes MUST be used for transactions (never hard deletes). Schema migrations MUST be reversible. Data exports MUST match source data exactly (byte-for-byte verification for amounts and dates).
+
+**Rationale**: Users must be able to trust their historical data. Audit trails enable debugging and dispute resolution. Reversible migrations allow safe rollbacks without data loss.
+
+## Data & Security Requirements
+
+### Storage & Persistence
+- Transaction data MUST use a relational database with ACID guarantees
+- Amount fields MUST use DECIMAL/NUMERIC types with sufficient precision (e.g., DECIMAL(15,2))
+- Timestamps MUST store timezone information or use UTC consistently
+- Foreign key constraints MUST enforce category-transaction relationships
+- Unique constraints MUST prevent duplicate transaction submissions
+
+### Security Baseline
+- All API endpoints MUST implement authentication and authorization
+- SQL injection prevention MUST be validated through parameterized queries or ORM
+- XSS prevention MUST be validated for all user input rendering
+- CSRF protection MUST be enabled for state-changing operations
+- Dependency vulnerabilities MUST be scanned in CI/CD pipeline
+
+### Export & Data Portability
+- CSV exports MUST use UTF-8 encoding
+- CSV exports MUST include header row with clear column names
+- Exported amounts MUST match display format (same decimal places)
+- Export filenames MUST include timestamp (ISO 8601 format)
+
+## Development Workflow & Quality Standards
+
+### Feature Development Process
+1. All features MUST start with a spec in `.specify/templates/spec-template.md`
+2. Specs MUST include user stories prioritized by value (P1, P2, P3)
+3. Each feature MUST have a plan with `Constitution Check` section documenting compliance
+4. Implementation plans MUST specify: language/framework, testing approach, data model
+5. Tasks MUST reference which principles they impact and validation approach
+
+### Code Review Requirements
+- All PRs MUST pass automated tests and linting before review
+- Financial logic changes REQUIRE two approvers
+- Database migrations REQUIRE explicit rollback strategy
+- Breaking API changes REQUIRE migration guide and deprecation period
+- Security-sensitive changes REQUIRE security review checklist completion
+
+### Testing Standards
+- Unit test coverage MUST be ≥80% for financial calculation modules
+- Integration tests MUST validate full user journeys (US-01 through US-06)
+- Contract tests MUST validate API endpoint stability
+- Manual testing checklist MUST be completed for UI changes
+- Performance tests MUST validate dashboard load times <2 seconds for 10k transactions
+
+### Documentation Requirements
+- README MUST include: setup instructions, development commands, architecture overview
+- API contracts MUST be documented in `specs/[feature]/contracts/` directory
+- Data models MUST be documented in `specs/[feature]/data-model.md`
+- Breaking changes MUST be documented in CHANGELOG with migration steps
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Process
+Changes to this constitution REQUIRE:
+1. Written proposal documenting: motivation, impact analysis, affected templates
+2. Review and approval from at least two project maintainers
+3. Version increment following semantic versioning rules
+4. Update to Sync Impact Report documenting all changes
+5. Propagation of changes to affected template files
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### Versioning Policy
+The constitution follows **semantic versioning**:
+- **MAJOR**: Incompatible governance changes, removed principles, redefined core standards
+- **MINOR**: New principles added, expanded guidance, new mandatory sections
+- **PATCH**: Clarifications, typo fixes, non-semantic wording improvements
+
+### Compliance Validation
+- Every feature spec MUST include `Constitution Implications` section
+- Every implementation plan MUST include `Constitution Check` gate
+- Every task list MUST reference relevant principles and validation steps
+- PR templates MUST include constitution compliance checklist
+- Quarterly constitution compliance reviews MUST be conducted
+
+### Complexity Justification
+When a feature violates simplicity or standard patterns, the plan MUST document:
+- Which principle is violated and why
+- Why simpler alternatives are insufficient
+- Mitigation strategy to minimize complexity impact
+- Approval from technical lead required before implementation
+
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE) | **Last Amended**: 2026-01-05

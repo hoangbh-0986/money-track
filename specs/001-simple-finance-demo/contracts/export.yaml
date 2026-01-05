@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Export API
+  description: API endpoint for exporting transaction data to CSV format
+  version: 1.0.0
+
+paths:
+  /api/export/csv:
+    get:
+      summary: Export filtered transactions to CSV
+      description: Exports the current list of transactions (with applied filters) to CSV format. Supports same filters as transaction list endpoint.
+      operationId: exportTransactionsCSV
+      tags:
+        - Export
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [income, expense]
+          description: Filter by transaction type
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          description: Filter by category ID
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Filter transactions on or after this date (YYYY-MM-DD)
+          example: "2026-01-01"
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Filter transactions on or before this date (YYYY-MM-DD)
+          example: "2026-01-31"
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search for text in transaction notes (case-insensitive)
+          example: "grocery"
+      responses:
+        '200':
+          description: CSV file with transaction data
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: Attachment filename
+              example: 'attachment; filename="transactions-2026-01-15.csv"'
+            Content-Type:
+              schema:
+                type: string
+              example: 'text/csv; charset=utf-8'
+          content:
+            text/csv:
+              schema:
+                type: string
+                description: CSV format with headers - ID, Date, Type, Category, Amount, Notes
+                example: |
+                  ID,Date,Type,Category,Amount,Notes
+                  1,2026-01-01,income,Salary,3000.00,Monthly salary
+                  2,2026-01-02,expense,Food,45.50,Grocery shopping
+                  3,2026-01-03,expense,Transportation,15.00,Bus fare
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Validation failed"
+        details:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+          description: Detailed error information

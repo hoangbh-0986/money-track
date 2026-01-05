@@ -1,0 +1,1 @@
+{"version":3,"file":"Migration20260105000000_InitialSchema.d.ts","sourceRoot":"","sources":["Migration20260105000000_InitialSchema.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,SAAS,EAAE,MAAM,uBAAuB,CAAC;AAElD,qBAAa,qCAAsC,SAAQ,SAAS;IAC5D,EAAE,IAAI,OAAO,CAAC,IAAI,CAAC;IAuFnB,IAAI,IAAI,OAAO,CAAC,IAAI,CAAC;CAO5B"}

@@ -113,3 +113,7 @@
 - **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+
+## Constitution Implications (mandatory)
+
+Each spec MUST include a short section named `Constitution Implications` that lists which constitution principles are impacted and how the feature will comply with them. If compliance cannot be met, the spec MUST document required mitigations and approvals.

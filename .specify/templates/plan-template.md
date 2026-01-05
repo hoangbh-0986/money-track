@@ -31,7 +31,7 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+All plans MUST include a short `Constitution Check` mapping to `.specify/memory/constitution.md` stating which principles the feature touches and how compliance will be validated. Gates are determined based on the constitution file and MUST be explicit in this section.
 
 ## Project Structure
 
